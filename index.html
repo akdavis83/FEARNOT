@@ -1,0 +1,1561 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Divine Scripture Transformation</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&amp;family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg-dark: #0a0a12;
+                --gold-primary: #ffd700;
+                --gold-light: #ffa520;
+                --gold-glow: rgba(255, 215, 0, 0.6);
+                --text-light: #e8e6e3;
+                --text-muted: #9a9a9a;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                font-family: "Playfair Display", Georgia, serif;
+                background: var(--bg-dark);
+                color: var(--text-light);
+                overflow-x: hidden;
+                min-height: 400vh;
+            }
+
+            #canvas-container {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100vh;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            #three-canvas {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            }
+
+            .content-wrapper {
+                position: relative;
+                z-index: 10;
+                min-height: 400vh;
+            }
+
+            .scripture-container {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                max-width: 900px;
+                width: 90%;
+                text-align: center;
+                perspective: 1500px;
+                perspective-origin: center center;
+            }
+
+            .verse-reference {
+                font-family: "Cinzel Decorative", serif;
+                font-size: 1.4rem;
+                color: var(--gold-primary);
+                text-shadow: 0 0 20px var(--gold-glow);
+                margin-bottom: 30px;
+                letter-spacing: 3px;
+            }
+
+            .verse-text {
+                font-size: 1.8rem;
+                line-height: 2.2;
+                color: var(--text-light);
+                text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+                transform-style: preserve-3d;
+            }
+
+            .word {
+                display: inline-block;
+                margin: 0 6px;
+                transform: translateZ(0);
+                white-space: nowrap;
+                vertical-align: middle;
+            }
+
+            .word.fear {
+                font-family: "Cinzel Decorative", serif;
+                font-weight: 700;
+                font-size: 2rem;
+                color: var(--gold-primary);
+                text-shadow:
+                    0 0 10px var(--gold-glow),
+                    0 0 30px var(--gold-glow),
+                    0 0 60px rgba(255, 165, 0, 0.4);
+                position: relative;
+                z-index: 5;
+                vertical-align: middle;
+                line-height: 1;
+            }
+
+            .scroll-indicator {
+                position: fixed;
+                bottom: 40px;
+                left: 50%;
+                transform: translateX(-50%);
+                color: var(--gold-primary);
+                font-family: "Cinzel Decorative", serif;
+                font-size: 0.9rem;
+                letter-spacing: 4px;
+                opacity: 0.8;
+                animation: bounce 2s infinite;
+                z-index: 100;
+                transition: opacity 0.5s ease;
+            }
+
+            .scroll-indicator.hidden {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            @keyframes bounce {
+                0%,
+                20%,
+                50%,
+                80%,
+                100% {
+                    transform: translateX(-50%) translateY(0);
+                }
+                40% {
+                    transform: translateX(-50%) translateY(-10px);
+                }
+                60% {
+                    transform: translateX(-50%) translateY(-5px);
+                }
+            }
+
+            .divine-light {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(
+                    ellipse at center top,
+                    rgba(255, 215, 0, 0.08) 0%,
+                    transparent 60%
+                );
+                pointer-events: none;
+                z-index: 1;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 3px;
+                background: linear-gradient(
+                    90deg,
+                    var(--gold-primary),
+                    var(--gold-light)
+                );
+                width: 0%;
+                z-index: 1000;
+            }
+        </style>
+    </head>
+    <body>
+        <div
+            class="scroll-progress"
+            id="scroll-progress"
+            style="width: 0%"
+        ></div>
+        <div id="canvas-container">
+            <canvas
+                id="three-canvas"
+                width="1077"
+                height="1002"
+                style="width: 718px; height: 668px"
+            ></canvas>
+        </div>
+        <div class="divine-light"></div>
+
+        <div class="content-wrapper">
+            <div class="scripture-container" id="scripture-container">
+                <div
+                    class="verse-reference"
+                    id="verse-ref"
+                    style="opacity: 1; transform: translateY(0px)"
+                >
+                    2 Timothy 1:7
+                </div>
+                <div class="verse-text" id="verse-text">
+                    <span
+                        class="word first-verse"
+                        data-index="0"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-1.70377px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >For</span
+                    ><span
+                        class="word first-verse"
+                        data-index="1"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-0.147091px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >God</span
+                    ><span
+                        class="word first-verse"
+                        data-index="2"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-0.716926px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >hath</span
+                    ><span
+                        class="word first-verse"
+                        data-index="3"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(3.66383px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >not</span
+                    ><span
+                        class="word first-verse"
+                        data-index="4"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-4.96026px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >given</span
+                    ><span
+                        class="word first-verse"
+                        data-index="5"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-3.31301px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >us</span
+                    ><span
+                        class="word first-verse"
+                        data-index="6"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-5.70684px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >the</span
+                    ><span
+                        class="word first-verse"
+                        data-index="7"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(7.14588px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >spirit</span
+                    ><span
+                        class="word first-verse"
+                        data-index="8"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(11.9179px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >of</span
+                    ><span
+                        class="word first-verse fear"
+                        data-index="9"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg) scale(1)
+                                translateX(0px) rotateY(0deg) rotateZ(0deg);
+                        "
+                        >fear;</span
+                    ><span
+                        class="word first-verse"
+                        data-index="10"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(0.812796px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >but</span
+                    ><span
+                        class="word first-verse"
+                        data-index="11"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-2.12034px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >of</span
+                    ><span
+                        class="word first-verse"
+                        data-index="12"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-5.4816px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >power,</span
+                    ><span
+                        class="word first-verse"
+                        data-index="13"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-2.04547px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >and</span
+                    ><span
+                        class="word first-verse"
+                        data-index="14"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-1.20025px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >of</span
+                    ><span
+                        class="word first-verse"
+                        data-index="15"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-2.43716px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >love,</span
+                    ><span
+                        class="word first-verse"
+                        data-index="16"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-0.598381px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >and</span
+                    ><span
+                        class="word first-verse"
+                        data-index="17"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(2.01702px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >of</span
+                    ><span
+                        class="word first-verse"
+                        data-index="18"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(0.817901px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >a</span
+                    ><span
+                        class="word first-verse"
+                        data-index="19"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(1.40898px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >sound</span
+                    ><span
+                        class="word first-verse"
+                        data-index="20"
+                        style="
+                            opacity: 1;
+                            transform: translateY(0px) rotateX(0deg)
+                                translateX(0px) translateZ(-1.9089px)
+                                rotateY(0deg) rotateZ(0deg) scale(1);
+                        "
+                        >mind.</span
+                    ><span
+                        class="word second-verse"
+                        data-index="0"
+                        style="
+                            transform: translateX(410px) translateY(192px)
+                                translateZ(-251px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >The</span
+                    ><span
+                        class="word second-verse"
+                        data-index="1"
+                        style="
+                            transform: translateX(360px) translateY(23px)
+                                translateZ(-187px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >LORD</span
+                    ><span
+                        class="word second-verse"
+                        data-index="2"
+                        style="
+                            transform: translateX(351px) translateY(-17px)
+                                translateZ(-32px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >is</span
+                    ><span
+                        class="word second-verse"
+                        data-index="3"
+                        style="
+                            transform: translateX(345px) translateY(-142px)
+                                translateZ(-199px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(2.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="4"
+                        style="
+                            transform: translateX(332px) translateY(-162px)
+                                translateZ(-149px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >light</span
+                    ><span
+                        class="word second-verse"
+                        data-index="5"
+                        style="
+                            transform: translateX(454px) translateY(-90px)
+                                translateZ(-274px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >and</span
+                    ><span
+                        class="word second-verse"
+                        data-index="6"
+                        style="
+                            transform: translateX(411px) translateY(-104px)
+                                translateZ(-22px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(2.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="7"
+                        style="
+                            transform: translateX(443px) translateY(45px)
+                                translateZ(-196px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >salvation;</span
+                    ><span
+                        class="word second-verse"
+                        data-index="8"
+                        style="
+                            transform: translateX(353px) translateY(-80px)
+                                translateZ(-5px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >whom</span
+                    ><span
+                        class="word second-verse"
+                        data-index="9"
+                        style="
+                            transform: translateX(409px) translateY(-111px)
+                                translateZ(-160px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >shall</span
+                    ><span
+                        class="word second-verse"
+                        data-index="10"
+                        style="
+                            transform: translateX(491px) translateY(68px)
+                                translateZ(-55px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >I</span
+                    ><span
+                        class="word second-verse fear"
+                        data-index="11"
+                        style="
+                            transform: translateX(100px) translateY(50px)
+                                scale(1) rotateZ(0.15deg);
+                            opacity: 0;
+                        "
+                        >fear?</span
+                    ><span
+                        class="word second-verse"
+                        data-index="12"
+                        style="
+                            transform: translateX(423px) translateY(72px)
+                                translateZ(-18px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >the</span
+                    ><span
+                        class="word second-verse"
+                        data-index="13"
+                        style="
+                            transform: translateX(324px) translateY(20px)
+                                translateZ(-90px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >LORD</span
+                    ><span
+                        class="word second-verse"
+                        data-index="14"
+                        style="
+                            transform: translateX(424px) translateY(-45px)
+                                translateZ(-104px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >is</span
+                    ><span
+                        class="word second-verse"
+                        data-index="15"
+                        style="
+                            transform: translateX(393px) translateY(34px)
+                                translateZ(-122px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >the</span
+                    ><span
+                        class="word second-verse"
+                        data-index="16"
+                        style="
+                            transform: translateX(375px) translateY(185px)
+                                translateZ(-90px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >strength</span
+                    ><span
+                        class="word second-verse"
+                        data-index="17"
+                        style="
+                            transform: translateX(306px) translateY(42px)
+                                translateZ(-97px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >of</span
+                    ><span
+                        class="word second-verse"
+                        data-index="18"
+                        style="
+                            transform: translateX(496px) translateY(-81px)
+                                translateZ(-212px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="19"
+                        style="
+                            transform: translateX(466px) translateY(-180px)
+                                translateZ(-221px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >life;</span
+                    ><span
+                        class="word second-verse"
+                        data-index="20"
+                        style="
+                            transform: translateX(328px) translateY(129px)
+                                translateZ(-277px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >of</span
+                    ><span
+                        class="word second-verse"
+                        data-index="21"
+                        style="
+                            transform: translateX(427px) translateY(-160px)
+                                translateZ(-242px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >whom</span
+                    ><span
+                        class="word second-verse"
+                        data-index="22"
+                        style="
+                            transform: translateX(367px) translateY(-71px)
+                                translateZ(-212px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >shall</span
+                    ><span
+                        class="word second-verse"
+                        data-index="23"
+                        style="
+                            transform: translateX(406px) translateY(-102px)
+                                translateZ(-96px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >I</span
+                    ><span
+                        class="word second-verse"
+                        data-index="24"
+                        style="
+                            transform: translateX(344px) translateY(24px)
+                                translateZ(-256px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >be</span
+                    ><span
+                        class="word second-verse"
+                        data-index="25"
+                        style="
+                            transform: translateX(300px) translateY(164px)
+                                translateZ(-218px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(2.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >afraid?</span
+                    ><span
+                        class="word second-verse"
+                        data-index="26"
+                        style="
+                            transform: translateX(498px) translateY(102px)
+                                translateZ(-123px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >When</span
+                    ><span
+                        class="word second-verse"
+                        data-index="27"
+                        style="
+                            transform: translateX(369px) translateY(96px)
+                                translateZ(-199px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >the</span
+                    ><span
+                        class="word second-verse"
+                        data-index="28"
+                        style="
+                            transform: translateX(370px) translateY(-180px)
+                                translateZ(-150px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >wicked,</span
+                    ><span
+                        class="word second-verse"
+                        data-index="29"
+                        style="
+                            transform: translateX(451px) translateY(-96px)
+                                translateZ(-29px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >even</span
+                    ><span
+                        class="word second-verse"
+                        data-index="30"
+                        style="
+                            transform: translateX(339px) translateY(-27px)
+                                translateZ(-70px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >mine</span
+                    ><span
+                        class="word second-verse"
+                        data-index="31"
+                        style="
+                            transform: translateX(380px) translateY(191px)
+                                translateZ(-163px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >enemies</span
+                    ><span
+                        class="word second-verse"
+                        data-index="32"
+                        style="
+                            transform: translateX(320px) translateY(130px)
+                                translateZ(-6px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >and</span
+                    ><span
+                        class="word second-verse"
+                        data-index="33"
+                        style="
+                            transform: translateX(351px) translateY(-94px)
+                                translateZ(-242px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="34"
+                        style="
+                            transform: translateX(454px) translateY(195px)
+                                translateZ(-283px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >foes,</span
+                    ><span
+                        class="word second-verse"
+                        data-index="35"
+                        style="
+                            transform: translateX(492px) translateY(176px)
+                                translateZ(-125px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >came</span
+                    ><span
+                        class="word second-verse"
+                        data-index="36"
+                        style="
+                            transform: translateX(406px) translateY(-177px)
+                                translateZ(-251px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >upon</span
+                    ><span
+                        class="word second-verse"
+                        data-index="37"
+                        style="
+                            transform: translateX(469px) translateY(16px)
+                                translateZ(-23px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >me</span
+                    ><span
+                        class="word second-verse"
+                        data-index="38"
+                        style="
+                            transform: translateX(478px) translateY(-12px)
+                                translateZ(-213px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >to</span
+                    ><span
+                        class="word second-verse"
+                        data-index="39"
+                        style="
+                            transform: translateX(311px) translateY(153px)
+                                translateZ(-10px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >eat</span
+                    ><span
+                        class="word second-verse"
+                        data-index="40"
+                        style="
+                            transform: translateX(446px) translateY(-4px)
+                                translateZ(-112px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >up</span
+                    ><span
+                        class="word second-verse"
+                        data-index="41"
+                        style="
+                            transform: translateX(347px) translateY(-172px)
+                                translateZ(-193px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="42"
+                        style="
+                            transform: translateX(468px) translateY(51px)
+                                translateZ(-117px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >flesh,</span
+                    ><span
+                        class="word second-verse"
+                        data-index="43"
+                        style="
+                            transform: translateX(448px) translateY(93px)
+                                translateZ(-26px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >they</span
+                    ><span
+                        class="word second-verse"
+                        data-index="44"
+                        style="
+                            transform: translateX(351px) translateY(97px)
+                                translateZ(-92px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >stumbled</span
+                    ><span
+                        class="word second-verse"
+                        data-index="45"
+                        style="
+                            transform: translateX(348px) translateY(50px)
+                                translateZ(-5px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >and</span
+                    ><span
+                        class="word second-verse"
+                        data-index="46"
+                        style="
+                            transform: translateX(391px) translateY(-156px)
+                                translateZ(-185px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >fell.</span
+                    ><span
+                        class="word second-verse"
+                        data-index="47"
+                        style="
+                            transform: translateX(361px) translateY(160px)
+                                translateZ(-164px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >Though</span
+                    ><span
+                        class="word second-verse"
+                        data-index="48"
+                        style="
+                            transform: translateX(373px) translateY(169px)
+                                translateZ(-218px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >an</span
+                    ><span
+                        class="word second-verse"
+                        data-index="49"
+                        style="
+                            transform: translateX(429px) translateY(-148px)
+                                translateZ(-134px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(2.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >host</span
+                    ><span
+                        class="word second-verse"
+                        data-index="50"
+                        style="
+                            transform: translateX(459px) translateY(-60px)
+                                translateZ(-183px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >should</span
+                    ><span
+                        class="word second-verse"
+                        data-index="51"
+                        style="
+                            transform: translateX(455px) translateY(-24px)
+                                translateZ(-267px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >encamp</span
+                    ><span
+                        class="word second-verse"
+                        data-index="52"
+                        style="
+                            transform: translateX(375px) translateY(27px)
+                                translateZ(-206px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >against</span
+                    ><span
+                        class="word second-verse"
+                        data-index="53"
+                        style="
+                            transform: translateX(344px) translateY(57px)
+                                translateZ(-266px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >me,</span
+                    ><span
+                        class="word second-verse"
+                        data-index="54"
+                        style="
+                            transform: translateX(404px) translateY(50px)
+                                translateZ(-220px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >my</span
+                    ><span
+                        class="word second-verse"
+                        data-index="55"
+                        style="
+                            transform: translateX(416px) translateY(96px)
+                                translateZ(-241px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >heart</span
+                    ><span
+                        class="word second-verse"
+                        data-index="56"
+                        style="
+                            transform: translateX(456px) translateY(-101px)
+                                translateZ(-129px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >shall</span
+                    ><span
+                        class="word second-verse"
+                        data-index="57"
+                        style="
+                            transform: translateX(383px) translateY(85px)
+                                translateZ(-223px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >not</span
+                    ><span
+                        class="word second-verse fear"
+                        data-index="58"
+                        style="
+                            transform: translateX(100px) translateY(50px)
+                                scale(1) rotateZ(0.15deg);
+                            opacity: 0;
+                        "
+                        >fear:</span
+                    ><span
+                        class="word second-verse"
+                        data-index="59"
+                        style="
+                            transform: translateX(414px) translateY(184px)
+                                translateZ(-35px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >though</span
+                    ><span
+                        class="word second-verse"
+                        data-index="60"
+                        style="
+                            transform: translateX(486px) translateY(164px)
+                                translateZ(-239px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >war</span
+                    ><span
+                        class="word second-verse"
+                        data-index="61"
+                        style="
+                            transform: translateX(421px) translateY(-69px)
+                                translateZ(-180px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >should</span
+                    ><span
+                        class="word second-verse"
+                        data-index="62"
+                        style="
+                            transform: translateX(301px) translateY(184px)
+                                translateZ(-74px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-0.570796deg) scale(0);
+                            opacity: 0;
+                        "
+                        >rise</span
+                    ><span
+                        class="word second-verse"
+                        data-index="63"
+                        style="
+                            transform: translateX(461px) translateY(-54px)
+                                translateZ(-111px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >against</span
+                    ><span
+                        class="word second-verse"
+                        data-index="64"
+                        style="
+                            transform: translateX(320px) translateY(-197px)
+                                translateZ(-15px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >me,</span
+                    ><span
+                        class="word second-verse"
+                        data-index="65"
+                        style="
+                            transform: translateX(376px) translateY(57px)
+                                translateZ(-97px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >in</span
+                    ><span
+                        class="word second-verse"
+                        data-index="66"
+                        style="
+                            transform: translateX(301px) translateY(-63px)
+                                translateZ(-202px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >this</span
+                    ><span
+                        class="word second-verse"
+                        data-index="67"
+                        style="
+                            transform: translateX(368px) translateY(-62px)
+                                translateZ(-47px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >will</span
+                    ><span
+                        class="word second-verse"
+                        data-index="68"
+                        style="
+                            transform: translateX(376px) translateY(-128px)
+                                translateZ(-104px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(1.4292deg) scale(0);
+                            opacity: 0;
+                        "
+                        >I</span
+                    ><span
+                        class="word second-verse"
+                        data-index="69"
+                        style="
+                            transform: translateX(483px) translateY(-58px)
+                                translateZ(-249px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(0.429204deg) scale(0);
+                            opacity: 0;
+                        "
+                        >be</span
+                    ><span
+                        class="word second-verse"
+                        data-index="70"
+                        style="
+                            transform: translateX(320px) translateY(141px)
+                                translateZ(-229px) rotateX(0deg) rotateY(0deg)
+                                rotateZ(-1.5708deg) scale(0);
+                            opacity: 0;
+                        "
+                        >confident.</span
+                    >
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">SCROLL TO TRANSFORM</div>
+
+        <!-- Libraries -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+        <script>
+            // ============================================
+            // SCRIPTURE CONTENT
+            // ============================================
+            const verses = {
+                first: {
+                    reference: "2 Timothy 1:7",
+                    text: "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",
+                },
+                second: {
+                    reference: "Psalm 27:1-3",
+                    text: "The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid? When the wicked, even mine enemies and my foes, came upon me to eat up my flesh, they stumbled and fell. Though an host should encamp against me, my heart shall not fear: though war should rise against me, in this will I be confident.",
+                },
+            };
+
+            // ============================================
+            // THREE.JS BACKGROUND
+            // ============================================
+            const setupThreeJS = () => {
+                const canvas = document.getElementById("three-canvas");
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(
+                    75,
+                    window.innerWidth / window.innerHeight,
+                    0.1,
+                    1000,
+                );
+                const renderer = new THREE.WebGLRenderer({
+                    canvas,
+                    antialias: true,
+                    alpha: true,
+                });
+
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                camera.position.z = 30;
+
+                // Divine light rays
+                const lightGeometry = new THREE.CylinderGeometry(
+                    0.1,
+                    15,
+                    100,
+                    32,
+                    1,
+                    true,
+                );
+                const lightMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffd700,
+                    transparent: true,
+                    opacity: 0.03,
+                    side: THREE.DoubleSide,
+                    blending: THREE.AdditiveBlending,
+                });
+
+                for (let i = 0; i < 8; i++) {
+                    const light = new THREE.Mesh(
+                        lightGeometry,
+                        lightMaterial.clone(),
+                    );
+                    light.position.y = 20;
+                    light.position.x = (Math.random() - 0.5) * 40;
+                    light.position.z = (Math.random() - 0.5) * 20 - 10;
+                    light.rotation.x = Math.PI + (Math.random() - 0.5) * 0.3;
+                    light.rotation.z = (Math.random() - 0.5) * 0.5;
+                    scene.add(light);
+                }
+
+                // Floating particles
+                const particlesGeometry = new THREE.BufferGeometry();
+                const particleCount = 500;
+                const positions = new Float32Array(particleCount * 3);
+
+                for (let i = 0; i < particleCount; i++) {
+                    positions[i * 3] = (Math.random() - 0.5) * 100;
+                    positions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+                    positions[i * 3 + 2] = (Math.random() - 0.5) * 50 - 20;
+                }
+
+                particlesGeometry.setAttribute(
+                    "position",
+                    new THREE.BufferAttribute(positions, 3),
+                );
+
+                const particlesMaterial = new THREE.PointsMaterial({
+                    color: 0xffd700,
+                    size: 0.15,
+                    transparent: true,
+                    opacity: 0.6,
+                    blending: THREE.AdditiveBlending,
+                    sizeAttenuation: true,
+                });
+
+                const particles = new THREE.Points(
+                    particlesGeometry,
+                    particlesMaterial,
+                );
+                scene.add(particles);
+
+                const animateParticles = () => {
+                    const pos = particles.geometry.attributes.position.array;
+                    for (let i = 0; i < particleCount; i++) {
+                        pos[i * 3 + 1] += 0.02;
+                        if (pos[i * 3 + 1] > 50) pos[i * 3 + 1] = -50;
+                    }
+                    particles.geometry.attributes.position.needsUpdate = true;
+                    particles.rotation.y += 0.0003;
+                };
+
+                window.addEventListener("resize", () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                });
+
+                const render = () => {
+                    requestAnimationFrame(render);
+                    animateParticles();
+                    renderer.render(scene, camera);
+                };
+                render();
+            };
+
+            // ============================================
+            // TEXT SETUP
+            // ============================================
+            let firstVerseWords = [];
+            let firstVerseFearWords = [];
+            let firstVerseNormalWords = [];
+            let secondVerseWords = [];
+            let secondVerseFearWords = [];
+            let secondVerseNormalWords = [];
+            let scrollTimeline = null;
+
+            const setupText = () => {
+                const verseText = document.getElementById("verse-text");
+
+                // First verse HTML
+                const words1 = verses.first.text.split(" ");
+                let html1 = "";
+                words1.forEach((word, i) => {
+                    const isFear = word.toLowerCase().includes("fear");
+                    html1 += `<span class="word first-verse ${isFear ? "fear" : ""}" data-index="${i}">${word}</span>`;
+                });
+
+                // Second verse HTML (starts hidden)
+                const words2 = verses.second.text.split(" ");
+                let html2 = "";
+                words2.forEach((word, i) => {
+                    const isFear = word.toLowerCase().includes("fear");
+                    html2 += `<span class="word second-verse ${isFear ? "fear" : ""}" data-index="${i}">${word}</span>`;
+                });
+
+                verseText.innerHTML = html1 + html2;
+
+                // Get DOM references
+                firstVerseWords =
+                    document.querySelectorAll(".word.first-verse");
+                firstVerseFearWords = Array.from(firstVerseWords).filter((w) =>
+                    w.textContent.toLowerCase().includes("fear"),
+                );
+                firstVerseNormalWords = Array.from(firstVerseWords).filter(
+                    (w) => !w.textContent.toLowerCase().includes("fear"),
+                );
+
+                secondVerseWords =
+                    document.querySelectorAll(".word.second-verse");
+                secondVerseFearWords = Array.from(secondVerseWords).filter(
+                    (w) => w.textContent.toLowerCase().includes("fear"),
+                );
+                secondVerseNormalWords = Array.from(secondVerseWords).filter(
+                    (w) => !w.textContent.toLowerCase().includes("fear"),
+                );
+
+                // Initial entrance animation
+                anime({
+                    targets: "#verse-ref",
+                    opacity: [0, 1],
+                    translateY: [-20, 0],
+                    duration: 1000,
+                    easing: "easeOutExpo",
+                });
+
+                anime({
+                    targets: firstVerseWords,
+                    opacity: [0, 1],
+                    translateY: [30, 0],
+                    rotateX: [90, 0],
+                    duration: 800,
+                    delay: anime.stagger(50, { from: "center" }),
+                    easing: "easeOutExpo",
+                });
+            };
+
+            // ============================================
+            // SCROLL-DRIVEN ANIMATION TIMELINE
+            // ============================================
+            const setupScrollAnimation = () => {
+                // Create timeline controlled by scroll
+                scrollTimeline = anime.timeline({
+                    autoplay: false,
+                    duration: 4000,
+                    easing: "linear",
+                });
+
+                // ===== FIRST VERSE: Normal words swirl out =====
+                scrollTimeline.add(
+                    {
+                        targets: firstVerseNormalWords,
+                        translateX: () => anime.random(-400, 400),
+                        translateY: () => anime.random(-300, 300),
+                        translateZ: () => anime.random(-400, 400),
+                        rotateX: () => anime.random(-Math.PI * 2, Math.PI * 2),
+                        rotateY: () => anime.random(-Math.PI * 2, Math.PI * 2),
+                        rotateZ: () => anime.random(-Math.PI, Math.PI),
+                        scale: [1, 0],
+                        opacity: [1, 0],
+                        duration: 1200,
+                        delay: anime.stagger(15, { from: "center" }),
+                        easing: "easeInQuad",
+                    },
+                    0,
+                );
+
+                // ===== FEAR WORD: Stays prominent, transforms =====
+                // Scale up and pulse with gentle glow
+                scrollTimeline
+                    .add(
+                        {
+                            targets: firstVerseFearWords,
+                            scale: [1, 2.2, 1.8],
+                            translateY: [0, -40, -30],
+                            rotateX: 0,
+                            rotateY: 0,
+                            rotateZ: 0,
+                            duration: 1000,
+                            easing: "easeInOutElastic(1, .5)",
+                        },
+                        200,
+                    )
+                    // Gentle horizontal sway only (no rotation)
+                    .add(
+                        {
+                            targets: firstVerseFearWords,
+                            translateX: [0, 20, -20, 0],
+                            translateY: [-30, -25, -35, -30],
+                            rotateX: 0,
+                            rotateY: 0,
+                            rotateZ: 0,
+                            duration: 1000,
+                            easing: "easeInOutSine",
+                        },
+                        800,
+                    )
+                    // Fade out and scale up (transform into second verse)
+                    .add(
+                        {
+                            targets: firstVerseFearWords,
+                            opacity: [1, 0],
+                            scale: [1.8, 4],
+                            rotateX: 0,
+                            rotateY: 0,
+                            rotateZ: 0,
+                            duration: 800,
+                            easing: "easeInQuad",
+                        },
+                        1600,
+                    );
+
+                // ===== Reference change =====
+                scrollTimeline
+                    .add(
+                        {
+                            targets: "#verse-ref",
+                            opacity: [1, 0],
+                            translateY: [0, -20],
+                            duration: 400,
+                            easing: "easeInQuad",
+                        },
+                        1200,
+                    )
+                    .add(
+                        {
+                            targets: "#verse-ref",
+                            opacity: [0, 1],
+                            translateY: [20, 0],
+                            duration: 400,
+                            easing: "easeOutQuad",
+                            begin: () => {
+                                document.getElementById(
+                                    "verse-ref",
+                                ).textContent = verses.second.reference;
+                            },
+                        },
+                        1800,
+                    );
+
+                // ===== SECOND VERSE: Words swirl in =====
+                // Normal words
+                scrollTimeline.add(
+                    {
+                        targets: secondVerseNormalWords,
+                        translateX: () => [anime.random(300, 500), 0],
+                        translateY: () => [anime.random(-200, 200), 0],
+                        translateZ: () => [anime.random(-300, 0), 0],
+                        rotateX: [0, 0],
+                        rotateY: [0, 0],
+                        rotateZ: () => [
+                            anime.random(-Math.PI * 0.5, Math.PI * 0.5),
+                            0,
+                        ],
+                        scale: [0, 1],
+                        opacity: [0, 1],
+                        duration: 1400,
+                        delay: anime.stagger(25, { from: "center" }),
+                        easing: "easeOutExpo",
+                    },
+                    1800,
+                );
+
+                // FEAR words in second verse (stay prominent, upright)
+                scrollTimeline.add(
+                    {
+                        targets: secondVerseFearWords,
+                        translateX: [100, 50, 0],
+                        translateY: [50, -20, 0],
+                        scale: [0.5, 1.6, 1.3],
+                        rotateX: 0,
+                        rotateY: 0,
+                        rotateZ: 0,
+                        opacity: [0, 1],
+                        duration: 1200,
+                        easing: "easeOutElastic(1, .6)",
+                    },
+                    2000,
+                );
+            };
+
+            // ============================================
+            // SCROLL HANDLER
+            // ============================================
+            let hasTransformed = false;
+
+            const setupScrollHandler = () => {
+                const scrollProgressBar =
+                    document.getElementById("scroll-progress");
+                const scrollIndicator =
+                    document.querySelector(".scroll-indicator");
+
+                window.addEventListener("scroll", () => {
+                    const scrollTop = window.pageYOffset;
+                    const docHeight =
+                        document.documentElement.scrollHeight -
+                        window.innerHeight;
+                    const progress = Math.min(
+                        1,
+                        Math.max(0, scrollTop / docHeight),
+                    );
+
+                    // Update progress bar
+                    scrollProgressBar.style.width = progress * 100 + "%";
+
+                    // Hide scroll indicator when near bottom
+                    if (progress > 0.85) {
+                        scrollIndicator.classList.add("hidden");
+                    } else {
+                        scrollIndicator.classList.remove("hidden");
+                    }
+
+                    // Mark as transformed when past the halfway point
+                    if (progress > 0.4) {
+                        hasTransformed = true;
+                    }
+
+                    // Handle scroll back - reset and replay entrance when going back to top
+                    if (progress < 0.05 && hasTransformed) {
+                        hasTransformed = false;
+                        resetAndReplayEntrance();
+                    }
+
+                    // Seek animation timeline based on scroll
+                    if (scrollTimeline) {
+                        const seekTime = progress * scrollTimeline.duration;
+                        scrollTimeline.seek(seekTime);
+                    }
+                });
+            };
+
+            const resetAndReplayEntrance = () => {
+                const verseRef = document.getElementById("verse-ref");
+                verseRef.textContent = verses.first.reference;
+
+                // Reset all words to initial state and replay entrance
+                anime({
+                    targets: "#verse-ref",
+                    opacity: 1,
+                    translateY: 0,
+                    duration: 500,
+                    easing: "easeOutExpo",
+                });
+
+                anime({
+                    targets: firstVerseWords,
+                    opacity: 1,
+                    translateY: 0,
+                    translateX: 0,
+                    rotateX: 0,
+                    rotateY: 0,
+                    rotateZ: 0,
+                    scale: 1,
+                    duration: 800,
+                    delay: anime.stagger(30, { from: "center" }),
+                    easing: "easeOutExpo",
+                });
+            };
+
+            // ============================================
+            // INITIALIZE
+            // ============================================
+            document.addEventListener("DOMContentLoaded", () => {
+                setupThreeJS();
+                setupText();
+                setupScrollAnimation();
+                setupScrollHandler();
+            });
+        </script>
+    </body>
+</html>
